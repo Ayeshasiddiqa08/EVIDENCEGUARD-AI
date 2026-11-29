@@ -1,27 +1,22 @@
-# EvidenceGuard AI – Python Dependencies
-# Install with: pip install -r requirements.txt
-#
-# IBM Technology (mandatory per project specification):
-#   IBM Cloud Lite + IBM watsonx.ai + IBM Granite
-#
-# CORE (always required – no IBM credentials needed for local TF-IDF mode)
-flask==3.0.3
-flask-cors==4.0.1
+# EvidenceGuard AI 2.0 — Python Dependencies
+# Install: pip install -r requirements.txt
+# Python: 3.11.x (see runtime.txt)
 
-# IBM WATSONX.AI SDK (optional – enables IBM Granite LLM augmentation)
-# Install this to connect EvidenceGuard AI to IBM Granite foundation model.
-# After installing, set these environment variables:
-#   IBM_CLOUD_API_KEY    = <your IBM Cloud API key>
-#   WATSONX_PROJECT_ID   = <your watsonx.ai project ID>
-#   WATSONX_URL          = https://us-south.ml.cloud.ibm.com
-#
-# To install IBM SDK: pip install ibm-watsonx-ai
-#
-# ibm-watsonx-ai>=1.0.0
+# ── Core: always required ──────────────────────────────────────────────────
+streamlit>=1.35.0,<2.0.0
+python-dotenv>=1.0.0
 
-# DOCUMENT PROCESSING (optional – for ingesting additional NBA PDF documents)
-# PyPDF2>=3.0.1
-# pdfplumber>=0.10.0
+# ── PDF text extraction (optional — enables PDF evidence upload) ───────────
+PyPDF2>=3.0.0
 
-# YAML CONFIG SUPPORT (optional – for loading guardrails_config.yaml at runtime)
-# pyyaml>=6.0.1
+# ── DOCX text extraction (optional — enables DOCX evidence upload) ─────────
+python-docx>=1.1.0
+
+# ── PDF report generation (optional — enables PDF download in Report tab) ──
+# Remove the leading # to enable:
+reportlab>=4.0.0
+
+# ── IBM watsonx.ai SDK (optional — enables IBM Granite LLM) ───────────────
+# After installing, set IBM_CLOUD_API_KEY and WATSONX_PROJECT_ID.
+# Remove the leading # to enable:
+# ibm-watsonx-ai>=1.0.10

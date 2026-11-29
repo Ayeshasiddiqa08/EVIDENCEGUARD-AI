@@ -1,0 +1,42 @@
+# EvidenceGuard AI 2.0 .gitignore
+
+# CRITICAL - never commit secrets
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Logs
+logs/
+*.log
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# pytest cache
+.pytest_cache/
+
+# Temporary files
+*.tmp
+*.bak

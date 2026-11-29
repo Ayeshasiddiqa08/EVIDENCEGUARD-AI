@@ -1,0 +1,22 @@
+# EvidenceGuard AI 2.0 — Python Dependencies
+# Install: pip install -r requirements.txt
+# Python: 3.11.x (see runtime.txt)
+
+# ── Core: always required ──────────────────────────────────────────────────
+streamlit>=1.35.0,<2.0.0
+python-dotenv>=1.0.0
+
+# ── PDF text extraction (optional — enables PDF evidence upload) ───────────
+PyPDF2>=3.0.0
+
+# ── DOCX text extraction (optional — enables DOCX evidence upload) ─────────
+python-docx>=1.1.0
+
+# ── PDF report generation (optional — enables PDF download in Report tab) ──
+# Remove the leading # to enable:
+reportlab>=4.0.0
+
+# ── IBM watsonx.ai SDK (optional — enables IBM Granite LLM) ───────────────
+# After installing, set IBM_CLOUD_API_KEY and WATSONX_PROJECT_ID.
+# Remove the leading # to enable:
+# ibm-watsonx-ai>=1.0.10

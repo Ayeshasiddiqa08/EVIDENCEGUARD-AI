@@ -1,268 +1,317 @@
-# 🛡️ EvidenceGuard AI
-## NBA Accreditation Faculty Assistance Agent (RAG-Based)
+# 🛡️ EvidenceGuard AI 2.0
+## NBA Accreditation Intelligence Platform
 
-> **IBM AICTE Agentic AI Project** | NBA May 2026 Edition / GAPC v4.0
-
----
-
-## 📌 What is EvidenceGuard AI?
-
-EvidenceGuard AI is a **Retrieval-Augmented Generation (RAG)**-based AI agent that helps engineering college faculty and NBA coordinators:
-
-- Understand **NBA accreditation criteria** in simple language
-- Identify **required documents** for each of the 10 NBA criteria
-- Prepare and review **SAR (Self-Assessment Report)** evidence
-- Calculate **CO-PO attainment** using the GAPC v4.0 formula
-- Avoid **common accreditation errors** and missing documentation
-- Navigate **Tier-I (Autonomous) and Tier-II (Affiliated)** differences
-
-All answers are grounded in the official **EvidenceGuard AI NBA Knowledge Base (May 2026 Edition / GAPC v4.0)** — no fabricated requirements.
+> **Source:** NBA Manual for Accreditation of Undergraduate Engineering Programs (Tier-I), May 2026 Edition / GAPC V4.0
+> **Platform:** Streamlit Community Cloud (free deployment)
+> **AI Engine:** Local TF-IDF RAG + optional IBM Granite (ibm/granite-13b-instruct-v2 via IBM watsonx.ai)
 
 ---
 
-## 🗂️ Project Structure
+## ⚠️ Responsible Use Notice
 
-```
-EVIDENCEGUARD-AI/
-│
-├── backend/
-│   ├── app.py                  ← Flask REST API (main server)
-│   ├── rag_engine.py           ← RAG pipeline (TF-IDF retrieval + response synthesis)
-│   ├── guardrails.py           ← Safety, accuracy, and scope enforcement
-│   └── ibm_granite_engine.py   ← IBM Granite / watsonx.ai LLM integration
-│
-├── knowledge_base/
-│   └── nba_knowledge_base.py   ← 26+ NBA knowledge chunks from the PDF
-│
-├── frontend/
-│   └── index.html              ← Single-page web UI (chat + criteria table + evidence review)
-│
-├── docs/
-│   ├── ARCHITECTURE.md         ← System architecture documentation
-│   └── IBM_CLOUD_SETUP.md      ← Step-by-step IBM Cloud & Granite setup guide
-│
-├── evidenceguard.eve           ← Agent configuration file (RAG + IBM Granite settings)
-├── guardrails_config.yaml      ← Complete guardrails specification (15 rules)
-├── test_agent.py               ← Agent test suite (all required test questions)
-├── requirements.txt            ← Python dependencies
-├── run.bat                     ← One-click Windows launcher (auto-installs dependencies)
-└── README.md                   ← This file
-```
+EvidenceGuard AI 2.0 is an **AI assistance tool** — not an official NBA publication.
+
+- Items marked **[VERIFY-SOURCE]** in answers **must be confirmed** from the official May 2026 Manual at [https://www.nbaind.org/](https://www.nbaind.org/) before making eligibility or compliance decisions.
+- The AI **never certifies** that a programme or institution is NBA-compliant or accredited.
+- Only the **NBA Peer Team and EAC** determine accreditation status.
+- The 80/20 direct/indirect attainment split is **not a universal NBA mandate** — it is an institution's documented method.
 
 ---
 
-## ⚡ Quick Start (Windows)
+## 📌 Problem Statement
 
-### Step 1: Check Python is installed
+Engineering college faculty and NBA coordinators in India struggle to:
+- Navigate the complex 9-criterion Tier-I GAPC V4.0 framework (May 2026 Manual).
+- Prepare complete, consistent SAR evidence across CAY/CAYm1/CAYm2.
+- Correctly distinguish C5 (Faculty Information) from C6 (Faculty Contributions).
+- Understand CO-PO attainment requirements without fabricating NBA mandates.
+- Identify evidence gaps before the peer team visit.
 
-Open **Command Prompt** or **PowerShell** and run:
-
-```
-python --version
-```
-
-You should see `Python 3.9` or higher. If not, download Python from https://www.python.org/downloads/
-
-### Step 2: Install dependencies
-
-Open a terminal in the `EVIDENCEGUARD-AI` folder and run:
-
-```
-pip install -r requirements.txt
-```
-
-This installs:
-- `flask` — the web server
-- `flask-cors` — allows the browser to talk to the server
-
-> **No other dependencies needed.** The RAG engine uses only Python's built-in `math` and `re` modules.
-
-### Step 3: Start the server
-
-**Option A – Double-click** the `run.bat` file.
-
-**Option B – Run manually** in terminal:
-
-```
-cd EVIDENCEGUARD-AI
-python backend/app.py
-```
-
-You will see:
-
-```
-============================================================
-  EvidenceGuard AI – NBA Accreditation Faculty Agent
-  Running on http://127.0.0.1:5000
-  Knowledge Base: NBA May 2026 Edition / GAPC v4.0
-============================================================
-```
-
-### Step 4: Open the application
-
-Open your web browser and go to:
-
-```
-http://127.0.0.1:5000
-```
-
-The EvidenceGuard AI chat interface will load automatically.
+EvidenceGuard AI 2.0 provides **grounded, source-traceable guidance** to address these challenges.
 
 ---
 
-## 🖥️ How to Use
+## 🎯 Key Features
 
-### Chat Tab (💬)
-- Type any NBA accreditation question in the chat box.
-- Press **Enter** to send (Shift+Enter for new line).
-- Click any **quick question chip** on the welcome screen to try sample questions.
-- Every answer shows **source references** and **relevant criteria**.
-
-### Evidence Review Tab (📋)
-1. Select an NBA criterion from the dropdown.
-2. Optionally, enter the names of documents you have already prepared (press Enter after each).
-3. Click **Review Evidence Requirements**.
-4. The agent shows required evidence and common audit mistakes.
-
-### Criteria Table Tab (📊)
-- View all 10 NBA criteria with marks for both Tier-I and Tier-II.
-- Click **Ask** on any row to get detailed guidance.
-
----
-
-## 🔌 API Endpoints
-
-| Method | URL | Description |
-|--------|-----|-------------|
-| GET | `/` | Serves the frontend HTML |
-| GET | `/api/health` | Server health check |
-| POST | `/api/query` | Main RAG chat query |
-| GET | `/api/criteria` | All 10 NBA criteria with marks |
-| GET | `/api/quick-questions` | Sample faculty questions |
-| POST | `/api/evidence-review` | Criterion-specific evidence guidance |
-
-### Example: Query API
-
-```bash
-curl -X POST http://127.0.0.1:5000/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"question": "What documents are needed for Criterion 5?"}'
-```
-
-Response:
-```json
-{
-  "success": true,
-  "query": "What documents are needed for Criterion 5?",
-  "answer": "**Criterion 5 – Faculty Information...**",
-  "sources": ["Section 5 – Criterion 5 Evidence | EvidenceGuard AI Knowledge Base"],
-  "criteria": ["Criterion 5"],
-  "confidence": "high",
-  "retrieved_count": 3
-}
-```
-
----
-
-## 🛡️ Guardrails
-
-EvidenceGuard AI enforces mandatory guardrails:
-
-| Guardrail | Description |
-|-----------|-------------|
-| **Out-of-scope blocking** | Rejects non-NBA topics (cricket, finance, etc.) |
-| **Confidentiality protection** | Blocks queries with personal/financial data |
-| **Anti-fabrication** | Refuses to make up criteria, marks, or requirements |
-| **Compliance-claim prevention** | Never certifies a college as NBA-compliant |
-| **Low-confidence notices** | Clearly states when information is not in the knowledge base |
-| **Tier clarification** | Asks for Tier-I/II if question requires differentiation |
-| **Input length validation** | Rejects empty or excessively long queries |
-
----
-
-## 🧠 How the RAG Engine Works
-
-```
-Faculty Question
-      │
-      ▼
-Input Guardrails (scope, confidentiality, fabrication check)
-      │
-      ▼
-TF-IDF Tokenization of query
-      │
-      ▼
-Cosine Similarity against 25+ pre-indexed NBA knowledge chunks
-      │
-      ▼
-Top-3 most relevant chunks retrieved
-      │
-      ▼
-Response synthesized from retrieved chunk content
-      │
-      ▼
-Output Guardrails (low-confidence notice, compliance disclaimer)
-      │
-      ▼
-Structured JSON response with sources and criteria
-```
-
-**No external LLM API required.** The RAG engine runs fully on-device using standard Python.
-
----
-
-## 📚 Knowledge Base Coverage
-
-| Section | Topics |
-|---------|--------|
-| Section 1 | NBA overview, objectives, benefits, NBA vs NAAC |
-| Section 2 | Tier-I vs Tier-II, eligibility, 4-phase accreditation process |
-| Section 3 | All 10 criteria with Tier-I and Tier-II marks |
-| Section 4 | Complete documentation checklist (academic, faculty, lab) |
-| Section 5 | Criterion-wise evidence mapping and common audit mistakes |
-| Section 6 | SAR authoring workflow and consistency rules |
-| Section 7 | GAPC v4.0 — 11 POs, CO-PO mapping scale, attainment formula |
-| Section 8 | Internal audit workflow and compliance protocols |
-| Section 9 | Common accreditation errors and prevention |
-| Section 10 | Glossary of NBA terminology |
-| Section 11 | 25 practical faculty FAQs with grounded answers |
-
----
-
-## ⚠️ Important Disclaimer
-
-EvidenceGuard AI is an **assistance tool** and **not an official NBA body**.
-
-- Answers are grounded in the EvidenceGuard AI NBA Knowledge Base (May 2026 Edition).
-- Always verify requirements against the **official NBA SAR manual** at https://www.nbaind.org/
-- The agent will **never** claim that your institution is NBA-compliant or accredited.
-- Only the official **NBA Peer Team and EAC** can determine accreditation status.
+| Feature | Description |
+|---|---|
+| 💬 Knowledge Assistant | Natural-language Q&A grounded in 26 NBA KB chunks |
+| 📊 Criteria Explorer | Full Tier-I 9-criterion marks table with guidance |
+| 📋 Evidence Checklist | Criterion-wise evidence requirements (P.1–P.28) |
+| 🔍 Gap Analysis | 3-tier evidence gap detection per criterion |
+| 📐 CO-PO Calculator | 11 POs, mapping scale, attainment calculator |
+| 🛡️ Guardrails | 7 safety rules: scope, fabrication, compliance |
+| 🤖 IBM Granite | Optional LLM augmentation via IBM watsonx.ai |
+| ⚡ Local Fallback | Full TF-IDF RAG works without any API credentials |
 
 ---
 
 ## 🏗️ Technology Stack
 
 | Component | Technology |
-|-----------|-----------|
-| Backend | Python 3.8+ / Flask 3.0 |
-| IBM Granite LLM | `ibm/granite-13b-instruct-v2` via IBM watsonx.ai |
-| IBM Cloud | IBM Cloud Lite (free) + IBM watsonx.ai |
-| RAG Engine | TF-IDF + Cosine Similarity (built-in Python, no API needed) |
-| Knowledge Base | 26+ chunked NBA knowledge documents (PDF-sourced) |
-| Frontend | Vanilla HTML5 + CSS3 + JavaScript |
-| Guardrails | Custom Python rules engine (15 enforced rules) |
-| Agent Config | `evidenceguard.eve` (YAML-based agent configuration) |
-| Deployment | Local (http://127.0.0.1:5000) |
-
-> **IBM Technology is mandatory.** EvidenceGuard AI integrates IBM Granite
-> via IBM watsonx.ai. When credentials are not set, the system falls back
-> automatically to local TF-IDF mode. See `docs/IBM_CLOUD_SETUP.md` for setup.
+|---|---|
+| Frontend | Streamlit (Python) |
+| RAG Engine | TF-IDF + Cosine Similarity (pure Python, no API) |
+| LLM (optional) | IBM Granite (`ibm/granite-13b-instruct-v2`) via IBM watsonx.ai |
+| Knowledge Base | 26 chunked NBA knowledge documents (May 2026 Manual) |
+| Guardrails | Custom Python rules engine |
+| Secrets | python-dotenv (local) + Streamlit Cloud Secrets (cloud) |
+| Python | 3.11.x |
 
 ---
 
-## 📞 Project Info
+## 📐 NBA Tier-I Criterion Structure (GAPC V4.0, May 2026)
 
-- **Project:** IBM AICTE Agentic AI Internship
-- **Agent Name:** EvidenceGuard AI
-- **Target:** NBA Accreditation Faculty Assistance
-- **Knowledge Base:** EvidenceGuard AI NBA Knowledge Base (May 2026 Edition / GAPC v4.0)
+| Criterion | Title | Marks | Level |
+|---|---|---|---|
+| C1 | Vision, Mission and PEOs | 120 | Programme |
+| C2 | Curriculum and Teaching-Learning | 120 | Programme |
+| C3 | COs, POs, PSOs and Attainment | 120 | Programme |
+| C4 | Students' Performance | 120 | Programme |
+| C5 | Faculty Information | 100 | Programme |
+| C6 | Faculty Contributions | 120 | Programme |
+| C7 | Facilities and Technical Support | 100 | Programme |
+| C8 | Continuous Quality Improvement | 80 | Programme |
+| C9 | Institutional Support and Governance | 120 | Institution |
+| **TOTAL** | | **1,000** | |
+
+> ⚠️ [VERIFY-SOURCE]: Confirm all marks from the official May 2026 Manual before SAR submission.
+
+---
+
+## 📂 Project Structure
+
+```
+EvidenceGuard_AI_2.0/
+│
+├── app.py                          ← Streamlit entry point (run this)
+├── requirements.txt                ← Python dependencies
+├── runtime.txt                     ← Python 3.11.0 (Streamlit Cloud)
+├── .env.example                    ← Copy to .env for local IBM setup
+├── gitignore_rules.py              ← .gitignore content (rename to .gitignore)
+│
+├── config/
+│   ├── __init__.py
+│   └── settings.py                 ← Environment variable loader (safe)
+│
+├── knowledge_base/
+│   ├── __init__.py
+│   └── nba_knowledge_base.py       ← 26 NBA KB chunks (corrected V2)
+│
+├── engines/
+│   ├── __init__.py
+│   ├── rag_engine.py               ← TF-IDF RAG + response formatter
+│   ├── ibm_granite_engine.py       ← IBM Granite integration (optional)
+│   ├── retrieval_engine.py         ← Backward-compat wrapper
+│   └── guardrails.py               ← 7 safety rules
+│
+├── modules/
+│   ├── __init__.py
+│   ├── accreditation_assistant.py  ← Central query coordinator
+│   ├── evidence_checker.py         ← Criterion evidence checker
+│   ├── gap_analysis.py             ← 9-criterion gap analysis
+│   └── copo_mapping.py             ← CO-PO guidance + calculator
+│
+├── utils/
+│   ├── __init__.py
+│   ├── source_citations.py         ← Citation formatter
+│   └── helpers.py                  ← Text utilities
+│
+├── tests/
+│   ├── __init__.py
+│   ├── test_knowledge_base.py      ← 26 chunks, fields, marks
+│   ├── test_rag_engine.py          ← TF-IDF retrieval tests
+│   ├── test_retrieval.py           ← Guardrails + modules tests
+│   └── test_app.py                 ← Integration + security tests
+│
+└── .streamlit/
+    └── config.toml                 ← Streamlit theme and server config
+```
+
+---
+
+## 🚀 Local Installation (Step-by-Step for Beginners)
+
+### Step 1: Check Python version
+
+Open **PowerShell** or **Command Prompt**:
+```
+python --version
+```
+You need **Python 3.9 or higher**. Download from [python.org](https://www.python.org/downloads/) if needed.
+
+### Step 2: Download/clone the project
+
+If you have Git:
+```
+git clone https://github.com/YOUR_USERNAME/EvidenceGuard_AI_2.0.git
+cd EvidenceGuard_AI_2.0
+```
+
+Or download the ZIP from GitHub and extract it. Then open a terminal inside the `EvidenceGuard_AI_2.0` folder.
+
+### Step 3: Create a virtual environment (recommended)
+
+```
+python -m venv venv
+venv\Scripts\activate      # Windows
+# source venv/bin/activate  # Mac/Linux
+```
+
+### Step 4: Install dependencies
+
+```
+pip install -r requirements.txt
+```
+
+This installs `streamlit` and `python-dotenv`. No other packages are needed for local TF-IDF mode.
+
+### Step 5: Configure environment (optional — for IBM Granite)
+
+Copy `.env.example` to `.env`:
+```
+copy .env.example .env     # Windows
+# cp .env.example .env     # Mac/Linux
+```
+
+Open `.env` in any text editor and fill in your IBM credentials:
+```
+IBM_CLOUD_API_KEY=your_actual_key_here
+WATSONX_PROJECT_ID=your_actual_project_id_here
+```
+
+**Leave blank to run in local TF-IDF mode (fully functional without IBM).**
+
+### Step 6: Run the application
+
+```
+streamlit run app.py
+```
+
+The application opens at `http://localhost:8501`. All 6 tabs work immediately.
+
+---
+
+## 🧪 Running Tests
+
+Install pytest first:
+```
+pip install pytest
+```
+
+Run all tests:
+```
+python -m pytest tests/ -v
+```
+
+Expected output: **all tests pass** (IBM Granite tests will show "not configured" — that is correct behavior).
+
+---
+
+## ☁️ Streamlit Community Cloud Deployment (Free)
+
+### Prerequisites
+- A free [GitHub account](https://github.com)
+- A free [Streamlit Community Cloud account](https://streamlit.io/cloud)
+
+### Step 1: Create a GitHub repository
+
+1. Go to [github.com/new](https://github.com/new)
+2. Name it `EvidenceGuard_AI_2.0`
+3. Set to **Public** (required for free Streamlit Cloud)
+4. Click **Create repository**
+
+### Step 2: Upload project files
+
+Upload all files in the `EvidenceGuard_AI_2.0/` folder to GitHub.
+
+**Using Git (recommended):**
+```
+git init
+git add .
+git commit -m "Initial commit: EvidenceGuard AI 2.0"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/EvidenceGuard_AI_2.0.git
+git push -u origin main
+```
+
+**CRITICAL:** Before uploading, rename `gitignore_rules.py` → `.gitignore` and ensure `.env` is listed in it. Never upload `.env` with real API keys.
+
+### Step 3: Deploy on Streamlit Community Cloud
+
+1. Go to [share.streamlit.io](https://share.streamlit.io)
+2. Sign in with your GitHub account
+3. Click **New app**
+4. Fill in:
+   - **Repository:** `YOUR_USERNAME/EvidenceGuard_AI_2.0`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+5. Click **Deploy**
+
+### Step 4: Add IBM Secrets (optional)
+
+If you want IBM Granite on Streamlit Cloud:
+
+1. In your deployed app, click **⋮ (three dots)** → **Settings** → **Secrets**
+2. Add exactly:
+```toml
+IBM_CLOUD_API_KEY = "your_actual_key"
+WATSONX_PROJECT_ID = "your_actual_project_id"
+WATSONX_URL = "https://us-south.ml.cloud.ibm.com"
+IBM_MODEL_ID = "ibm/granite-13b-instruct-v2"
+```
+3. Click **Save** — the app restarts automatically
+
+**Without these secrets, the app runs in local TF-IDF mode (fully functional).**
+
+### Step 5: Test the deployment
+
+Your app will be available at:
+```
+https://YOUR_USERNAME-evidenceguard-ai-2-0-app-XXXXX.streamlit.app
+```
+
+Test all 6 tabs. The Knowledge Assistant should answer NBA questions immediately.
+
+---
+
+## 🔧 Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `ModuleNotFoundError: streamlit` | Run `pip install -r requirements.txt` |
+| `ModuleNotFoundError: knowledge_base` | Run from project root: `streamlit run app.py` |
+| IBM Granite not connecting | Check `.env` has correct `IBM_CLOUD_API_KEY` and `WATSONX_PROJECT_ID` |
+| Streamlit Cloud: app crashes on start | Check App logs; ensure `app.py` is in repo root |
+| Streamlit Cloud: IBM not working | Add secrets via App Settings → Secrets (not `.env`) |
+| Tests failing with import errors | Run `python -m pytest tests/ -v` from project root |
+
+---
+
+## ⚠️ Known Limitations
+
+1. **Knowledge base is not auto-updated.** When NBA publishes a new manual or SAR, the KB must be manually updated.
+2. **[VERIFY-SOURCE] items:** Several marks, thresholds, and process details require confirmation from the official May 2026 PDF, which was not available as a readable attachment during KB generation.
+3. **IBM Granite is optional.** The app does not confirm IBM integration is active without actual credentials and a live connection test.
+4. **No official NBA system integration.** This app does not connect to the e-NBA portal or any official NBA database.
+5. **Tier-I only.** Tier-II criteria, marks, and requirements are not covered.
+6. **Free Streamlit Cloud limits:** Memory (1 GB), CPU (1 core), and concurrent users are limited on the free tier. For production use, upgrade to a paid plan.
+
+---
+
+## 🔮 Future Improvements
+
+- Semantic embedding retrieval (IBM watsonx.ai embeddings) for better relevance
+- Automatic KB update from official NBA portal announcements
+- Criterion-wise SAR completeness scoring
+- Multi-programme support (compare criteria across programmes)
+- PDF upload for automatic evidence indexing
+
+---
+
+## 📞 Project Information
+
+- **Source:** NBA Manual for Accreditation of UG Engineering Programs (Tier-I), May 2026 / GAPC V4.0
+- **Comparison Reference:** SAR Format for UG Engineering, Tier-I, GAPC V4.0, July/August 2024
+- **Framework:** IBM AICTE Agentic AI Internship
+- **Official NBA Portal:** [https://www.nbaind.org/](https://www.nbaind.org/)
